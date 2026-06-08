@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Feed{% endblock %}
+
+{% block content %}
+<div class="feed-container">
+    <div class="search-section">
+        <form action="{{ url_for('index') }}" method="GET" class="search-form">
+            <div class="search-wrapper">
+                <input type="text" name="search" class="form-control search-input" 
+                       placeholder="Search posts..." value="{{ request.args.get('search', '') }}">
+                <button type="submit" class="btn btn-primary">Search</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="post-form-card">
+        <h2>Create a Post</h2>
+        <form action="{{ url_for('create_post') }}" method="POST" enctype="multipart/form-data" class="post-form" id="post-form">
+            <div class="form-group">
+                <div class="form-row">
+                    <textarea name="content" class="form-control auto-grow" rows="3" placeholder="What's on your mind?" required></textarea>
+                    <button type="button" class="upload-btn" id="upload-btn-feed" onclick="document.getElementById('file-upload-feed').click()" title="Click to add image">+</button>
+                </div>
+                <input type="file" id="file-upload-feed" name="file" accept="image/*" class="d-none">
+                <div id="file-info-feed" class="file-info is-hidden">
+                    <div class="file-selected">
+                        <div class="file-icon">✓</div>
+                        <div class="file-details">
+                            <div class="file-name" id="file-name-feed"></div>
+                            <div class="file-size" id="file-size-feed"></div>
+                        </div>
+                        <button type="button" class="file-remove" onclick="clearFileUpload('feed')">✕</button>
+                    </div>
+                </div>
+                <img id="upload-preview-feed" src="#" alt="" class="file-preview is-hidden">
+            </div>
+            <button type="submit" class="btn btn-primary">Post</button>
+        </form>
+    </div>
+
+    <div class="feed">
+        {% if posts %}
+            {% for post in posts %}
+            <div class="post-card">
+                <div class="post-header">
+                    <img src="{{ url_for('static', filename=post.profile_photo_path) }}" alt="Profile" class="post-avatar">
+                    <div class="post-meta">
+                        <div class="post-author">{{ post.username }}</div>
+                        <div class="post-time">{{ post.created_at }}</div>
+                    </div>
+                </div>
+                <div class="post-content">
+                    <p>{{ post.content }}</p>
+                    {% if post.image_path and post.image_path != 'None' %}
+                    <img src="{{ url_for('static', filename='uploads/' + post.image_path) }}" 
+                         alt="Post image" class="post-image"
+                         onerror="this.classList.add('hidden-on-error')">
+                    {% endif %}
+                </div>
+                <div class="post-actions">
+                    <button type="button" class="btn btn-like" onclick="likePost({{ post.id }})" data-post-id="{{ post.id }}">
+                        <span class="like-icon">❤️</span> 
+                        <span class="like-text">Like</span>
+                        <span class="likes-count">({{ post.likes_count or 0 }})</span>
+                    </button>
+                    <button type="button" class="btn btn-comment" onclick="toggleComments(event, {{ post.id }})">💬 Comment</button>
+                </div>
+                <div class="comments-section is-hidden" id="comments-{{ post.id }}">
+                    <div class="comments-list" id="comments-list-{{ post.id }}">
+                        <!-- Comments will be loaded here -->
+                    </div>
+                    <form class="comment-form" onsubmit="submitComment(event, {{ post.id }})" id="comment-form-{{ post.id }}">
+                        <div class="form-group">
+                                <textarea name="content" class="form-control comment-input auto-grow" 
+                                    placeholder="Write a comment..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Post Comment</button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="no-posts">
+                {% if request.args.get('search') %}
+                    <p>No posts found matching your search.</p>
+                {% else %}
+                    <p>No posts yet. Be the first to share something!</p>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

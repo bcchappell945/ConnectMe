@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard & Profile{% endblock %}
+
+{% block content %}
+<div class="merged-dashboard">
+    <!-- Profile Header Section -->
+    <div class="profile-header-section">
+        <div class="profile-banner gradient-banner"></div>
+        <div class="profile-main">
+            <div class="profile-avatar-wrapper" data-user-id="{{ user_id }}">
+                <img id="profile-avatar" src="{{ url_for('static', filename=user_profile_photo) }}" alt="Avatar" class="profile-avatar-large">
+                <button type="button" class="profile-avatar-edit" onclick="document.getElementById('profile-photo-input').click()" title="Change profile photo">
+                    <span>📷</span>
+                </button>
+                <input type="file" id="profile-photo-input" accept="image/*" class="d-none" onchange="uploadProfilePhoto(this)">
+            </div>
+            <div class="profile-info-main">
+                <h1 class="profile-username">{{ session.get('username', 'User') }}</h1>
+                <p class="profile-user-id">ID: {{ user_id }}</p>
+                <p class="profile-bio">{{ user_bio if user_bio else 'No bio added yet' }}</p>
+                <div class="profile-stats">
+                    <div class="stat">
+                        <span class="stat-number">{{ post_count }}</span>
+                        <span class="stat-label">Posts</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-number">{{ connection_count }}</span>
+                        <span class="stat-label">Connections</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-number">{{ profile_views }}</span>
+                        <span class="stat-label">Views</span>
+                    </div>
+                </div>
+            </div>
+            <div class="profile-actions">
+                <button onclick="toggleEditProfile()" class="btn btn-primary">Edit Profile</button>
+                <button onclick="downloadData()" class="btn btn-secondary">Download Data</button>
+                <a href="{{ url_for('search_users') }}" class="btn btn-primary">Find Users</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Profile Modal -->
+    <div id="edit-profile-modal" class="modal is-hidden">
+        <div class="modal-content">
+            <span class="close" onclick="toggleEditProfile()"></span>
+            <h2>Edit Profile</h2>
+            <form id="edit-profile-form" method="POST" action="{{ url_for('api_update_profile', user_id=user_id) }}">
+                <div class="form-group">
+                    <label for="bio">Bio</label>
+                    <textarea id="bio" name="bio" class="form-control auto-grow" rows="4">{{ user_bio or '' }}</textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="dashboard-content">
+        <!-- Create Post Section -->
+        <div class="card">
+            <h2>📝 Create a Post</h2>
+            <form action="{{ url_for('create_post') }}" method="POST" enctype="multipart/form-data" class="post-form" id="post-form">
+                <div class="form-row">
+                    <textarea name="content" class="form-control auto-grow" rows="4" placeholder="What's on your mind?" required></textarea>
+                    <button type="button" class="upload-btn" id="upload-btn-dashboard" onclick="document.getElementById('file-upload-dashboard').click()" title="Click to add image">+</button>
+                </div>
+                <input type="file" id="file-upload-dashboard" name="file" accept="image/*" class="d-none">
+                <div id="file-info-dashboard" class="file-info is-hidden">
+                    <div class="file-selected">
+                        <div class="file-icon">✓</div>
+                        <div class="file-details">
+                            <div class="file-name" id="file-name-dashboard"></div>
+                            <div class="file-size" id="file-size-dashboard"></div>
+                        </div>
+                        <button type="button" class="file-remove" onclick="clearFileUpload('dashboard')">✕</button>
+                    </div>
+                </div>
+                <img id="upload-preview-dashboard" src="#" alt="" class="file-preview is-hidden">
+                <button type="submit" class="btn btn-primary">Share Post</button>
+            </form>
+        </div>
+
+        <div class="dashboard-grid">
+            <!-- Quick Links -->
+            <div class="card">
+                <h2>🔗 Quick Links</h2>
+                <div class="action-buttons action-buttons-column">
+                    <a href="{{ url_for('index') }}" class="btn btn-primary">View Feed</a>
+                    <a href="{{ url_for('api_docs') }}" class="btn btn-secondary">📖 API Documentation</a>
+                    <a href="{{ url_for('api_stats') }}" target="_blank" class="btn btn-secondary">📊 Site Statistics</a>
+                </div>
+            </div>
+
+            <!-- Your Posts -->
+            <div class="card">
+                <h2>📌 Your Posts</h2>
+                {% if user_posts %}
+                    <div class="posts-list">
+                        {% for post in user_posts[:5] %}
+                        <div class="post-summary">
+                            <p class="post-preview">{{ post.content[:100] }}{% if post.content|length > 100 %}...{% endif %}</p>
+                            <small class="post-date">{{ post.created_at }}</small>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p>No posts yet. Start sharing!</p>
+                {% endif %}
+            </div>
+
+            <!-- Your Connections -->
+            <div class="card">
+                <h2>👥 Connections ({{ connection_count }})</h2>
+                {% if connections %}
+                    <div class="connections-mini">
+                        {% for connection in connections[:5] %}
+                        <div class="connection-mini">
+                            <a href="{{ url_for('profile') }}?id={{ connection.user_id }}" class="connection-link">
+                                {{ connection.username }}
+                            </a>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p>No connections yet. Start connecting!</p>
+                {% endif %}
+            </div>
+
+            <!-- API Key -->
+            <div class="card">
+                <h2>🔑 Your API Key</h2>
+                <p class="api-key-display">{{ api_key }}</p>
+                <p class="muted muted-note">Keep this secret!</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

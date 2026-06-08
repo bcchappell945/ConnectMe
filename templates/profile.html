@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+
+{% block title %}Profile{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+    <!-- Profile Header -->
+    <div class="profile-header">
+        <div class="profile-banner {% if background_photo_path %}custom-banner{% else %}gradient-banner{% endif %}" 
+             {% if background_photo_path %}style="background-image: url('{{ url_for('static', filename=background_photo_path) }}')"{% endif %}>
+            {% if is_own_profile %}
+            <button type="button" class="banner-edit-btn" onclick="document.getElementById('background-photo-input').click()" title="Change background photo">
+                <span>🖼️</span>
+            </button>
+            <input type="file" id="background-photo-input" accept="image/*" class="d-none" onchange="uploadBackgroundPhoto(this)">
+            {% endif %}
+        </div>
+        <div class="profile-main">
+            <div class="profile-avatar-wrapper" data-user-id="{{ user.id }}">
+                <img id="profile-avatar" src="{{ url_for('static', filename=profile_photo_path) }}" alt="Avatar" class="profile-avatar-large">
+                {% if is_own_profile %}
+                <button type="button" class="profile-avatar-edit" onclick="document.getElementById('profile-photo-input').click()" title="Change profile photo">
+                    <span>📷</span>
+                </button>
+                <input type="file" id="profile-photo-input" accept="image/*" class="d-none" onchange="uploadProfilePhoto(this)">
+                {% endif %}
+            </div>
+            <div class="profile-info-main">
+                <h1 class="profile-username">{{ user.username }}</h1>
+                <p class="profile-user-id">ID: {{ user.id }}</p>
+                <p class="profile-bio">{{ user.bio if user.bio else 'No bio added yet' }}</p>
+                <div class="profile-stats">
+                    <div class="stat">
+                        <span class="stat-number">{{ post_count }}</span>
+                        <span class="stat-label">Posts</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-number">{{ connection_count }}</span>
+                        <span class="stat-label">Connections</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-number">{{ profile_views }}</span>
+                        <span class="stat-label">Views</span>
+                    </div>
+                </div>
+            </div>
+            <div class="profile-actions">
+                {% if is_own_profile %}
+                    <button type="button" onclick="toggleEditProfile()" class="btn btn-primary">Edit Profile</button>
+                    <button type="button" onclick="toggleApiSettings()" class="btn btn-secondary">API Settings</button>
+                    <button type="button" onclick="backupProfile()" class="btn btn-secondary">Backup Profile</button>
+                    <button type="button" onclick="toggleImportModal()" class="btn btn-secondary">Import Profile</button>
+                    <button type="button" onclick="downloadData()" class="btn btn-secondary">Download Data</button>
+                {% else %}
+                    {% if is_connected %}
+                        <button onclick="disconnectFromUser({{ user.id }})" class="btn btn-secondary btn-disconnect">Disconnect</button>
+                    {% else %}
+                        <button onclick="connectWithUser({{ user.id }})" class="btn btn-primary connect-btn" data-user-id="{{ user.id }}">Connect</button>
+                    {% endif %}
+                    <button onclick="sendMessage({{ user.id }})" class="btn btn-secondary">Message</button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Profile Modal -->
+    {% if is_own_profile %}
+    <div id="edit-profile-modal" class="modal is-hidden">
+        <div class="modal-content">
+            <span class="close" onclick="toggleEditProfile()"></span>
+            <h2>Edit Profile</h2>
+            <form id="edit-profile-form" onsubmit="submitEditProfile(event, {{ user.id }}); return false;">
+                <div class="form-group">
+                    <label for="bio">Bio (supports dynamic content)</label>
+                    <small>💡 Tip: Use <code>{{ '{username}' }}</code> in your bio for dynamic content!</small>
+                    <textarea id="bio" name="bio" class="form-control textarea-large auto-grow" rows="10">{{ user.bio or '' }}</textarea>
+                </div>
+                <div id="bio-preview" class="bio-preview-section is-hidden">
+                    <h4>Preview:</h4>
+                    <p id="bio-preview-text"></p>
+                </div>
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- API Settings Modal -->
+    {% if is_own_profile %}
+    <div id="api-settings-modal" class="modal is-hidden">
+        <div class="modal-content">
+            <span class="close" onclick="toggleApiSettings()">&times;</span>
+            <h2>API Settings</h2>
+            <div class="api-settings-content">
+                <div class="api-key-section">
+                    <h3>Your API Key</h3>
+                    <p class="api-key-warning">⚠️ Keep this secret! Do not share your API key.</p>
+                    <div class="api-key-display">
+                        {{ api_key }}
+                    </div>
+                    <button type="button" onclick="copyToClipboard('{{ api_key }}')" class="btn btn-secondary">Copy to Clipboard</button>
+                </div>
+                <hr class="hr-spacing">
+                <div class="api-docs-section">
+                    <h3>API Documentation</h3>
+                    <p>Learn how to use the ConnectMe API with our comprehensive documentation.</p>
+                    <a href="{{ url_for('api_docs') }}" class="btn btn-primary">📖 View API Docs</a>
+                </div>
+                <hr class="hr-spacing">
+                <div class="api-stats-section">
+                    <h3>Site Statistics</h3>
+                    <p>View detailed statistics about the ConnectMe platform.</p>
+                    <a href="{{ url_for('api_stats') }}" target="_blank" class="btn btn-primary">📊 View Statistics</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Import Profile Modal -->
+    {% if is_own_profile %}
+    <div id="import-profile-modal" class="modal is-hidden">
+        <div class="modal-content">
+            <span class="close" onclick="toggleImportModal()">&times;</span>
+            <h2>Import Profile</h2>
+            <p>Import your profile from an XML or backup file.</p>
+            <form id="import-form" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label for="import-file">Select File:</label>
+                    <input type="file" id="import-file" name="file" accept=".xml,.pkl" required>
+                    <small>Supported: XML files (for XXE testing) or .pkl backup files (for deserialization testing)</small>
+                </div>
+                <button type="button" onclick="submitImport()" class="btn btn-primary">Import</button>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Posts Section -->
+    <div class="profile-posts-section">
+        <h2>Posts</h2>
+        {% if posts %}
+            <div class="posts-grid">
+                {% for post in posts %}
+                <div class="post-card">
+                    <div class="post-header">
+                        <img src="{{ url_for('static', filename=post.profile_photo_path) }}" alt="Profile" class="post-avatar">
+                        <div class="post-meta">
+                            <div class="post-author">{{ post.username }}</div>
+                            <div class="post-time">{{ post.created_at }}</div>
+                        </div>
+                    </div>
+                    <div class="post-content">
+                        <p>{{ post.content }}</p>
+                        {% if post.image_path and post.image_path != 'None' %}
+                        <img src="{{ url_for('static', filename='uploads/' + post.image_path) }}" 
+                             alt="Post image" class="post-image" onerror="this.classList.add('hidden-on-error')">
+                        {% endif %}
+                    </div>
+                    <div class="post-actions">
+                        <button type="button" class="btn btn-like" onclick="likePost({{ post.id }})" data-post-id="{{ post.id }}">
+                            <span class="like-icon">❤️</span>
+                            <span class="like-text">Like</span>
+                            <span class="likes-count">({{ post.likes_count or 0 }})</span>
+                        </button>
+                        <button type="button" class="btn btn-comment" onclick="toggleComments(event, {{ post.id }})">💬 Comment</button>
+                        {% if is_own_profile %}
+                        <button type="button" class="btn btn-delete" onclick="deletePost({{ post.id }})">🗑️ Delete</button>
+                        {% endif %}
+                    </div>
+                    <div class="comments-section is-hidden" id="comments-{{ post.id }}">
+                        <div class="comments-list" id="comments-list-{{ post.id }}">
+                            <!-- Comments will be loaded here -->
+                        </div>
+                        <form class="comment-form" onsubmit="submitComment(event, {{ post.id }})" id="comment-form-{{ post.id }}">
+                            <div class="form-group">
+                                <textarea name="content" class="form-control comment-input auto-grow" 
+                                        placeholder="Write a comment..." required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Post Comment</button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="no-posts">
+                <p>No posts yet.</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Connections Section -->
+    <div class="profile-connections-section">
+        <div class="connections-header">
+            <h2>Connections ({{ connection_count }})</h2>
+        </div>
+        {% if connections %}
+            <div class="connections-list">
+                {% for connection in connections %}
+                <div class="connection-card">
+                    <img src="{{ url_for('static', filename=connection.profile_photo_path) }}" alt="Avatar" class="connection-avatar">
+                    <div class="connection-info">
+                        <a href="{{ url_for('profile') }}?id={{ connection.user_id }}" class="connection-name">{{ connection.username }}</a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p>No connections yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+

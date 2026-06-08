@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Find Users{% endblock %}
+
+{% block content %}
+<div class="find-users-container">
+    <!-- Header Section -->
+    <div class="find-users-header">
+        <h1>Find Users</h1>
+        <p>Search for and connect with other users</p>
+    </div>
+
+    <!-- Search Section -->
+    <div class="find-users-search-card">
+        <form action="{{ url_for('search_users') }}" method="GET" class="modern-search-form">
+            <div class="search-input-wrapper">
+                <span class="search-icon"></span>
+                <input type="text" name="query" class="modern-search-input" 
+                       placeholder="Search by username, bio, or name..." value="{{ request.args.get('query', '') }}" autofocus>
+                <button type="submit" class="btn btn-primary search-submit-btn">Search</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Results Section -->
+    {% if users %}
+        <div class="find-users-results">
+            <div class="results-header">
+                <h2>Results Found ({{ users|length }})</h2>
+            </div>
+            <div class="users-grid">
+                {% for user in users %}
+                <div class="modern-user-card">
+                    <div class="user-card-header">
+                        <img src="{{ url_for('static', filename='images/default-avatar.jpg') }}" alt="Profile" class="modern-user-avatar">
+                    </div>
+                    <div class="user-card-content">
+                        <a href="{{ url_for('profile') }}?id={{ user.id }}" class="modern-user-name">{{ user.username }}</a>
+                        <p class="modern-user-bio">{{ user.bio if user.bio else 'No bio available' }}</p>
+                    </div>
+                    <div class="user-card-footer">
+                        {% if user.is_connected %}
+                            <button onclick="disconnectFromUser({{ user.id }})" class="btn btn-primary connect-btn-modern btn-disconnect">
+                                Disconnect
+                            </button>
+                        {% else %}
+                            <button onclick="connectWithUser({{ user.id }})" class="btn btn-primary connect-btn-modern" data-user-id="{{ user.id }}">
+                                Connect
+                            </button>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% elif request.args.get('query') %}
+        <div class="empty-state">
+            <div class="empty-state-icon">👥</div>
+            <h2>No users found</h2>
+            <p>We couldn't find any users matching "<strong>{{ request.args.get('query') }}</strong>"</p>
+            <p>Try searching with different keywords</p>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">🔍</div>
+            <h2>Start searching</h2>
+            <p>Enter a username or keyword to find users</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

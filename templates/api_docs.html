@@ -1,0 +1,2212 @@
+{% extends "base.html" %}
+
+{% block title %}API Documentation{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="api-hero">
+  <div class="api-hero-badge"><span>✦</span> ConnectMe REST API &nbsp;·&nbsp; v1.0 <span>✦</span></div>
+  <h1>API Documentation</h1>
+  <p class="api-hero-subtitle">Everything you need to build on top of ConnectMe — users, posts, connections, and more.</p>
+</div>
+
+<!-- Main Layout -->
+<div class="api-layout">
+
+  <!-- Sidebar Navigation -->
+  <aside class="api-sidebar">
+    <div class="api-sidebar-inner">
+      <div class="api-sidebar-header">📖 Navigation</div>
+
+      <div class="api-nav-group">
+        <div class="api-nav-title">Getting Started</div>
+        <div class="api-nav-item active" onclick="showApiSection('overview',this)">
+          <span class="api-nav-dot" style="background:var(--electric)"></span> Overview
+        </div>
+        <div class="api-nav-item" onclick="showApiSection('auth',this)">
+          <span class="api-nav-dot" style="background:var(--hot-pink)"></span> Authentication
+        </div>
+        <div class="api-nav-item" onclick="showApiSection('errors',this)">
+          <span class="api-nav-dot" style="background:var(--coral)"></span> Error Codes
+        </div>
+      </div>
+
+      <div class="api-nav-group">
+        <div class="api-nav-title">Endpoints</div>
+        <div class="api-nav-item" onclick="showApiSection('users',this)">
+          <span class="api-nav-dot" style="background:var(--sun)"></span> Users
+        </div>
+        <div class="api-nav-item" onclick="showApiSection('posts',this)">
+          <span class="api-nav-dot" style="background:var(--lime)"></span> Posts
+        </div>
+        <div class="api-nav-item" onclick="showApiSection('comments',this)">
+          <span class="api-nav-dot" style="background:var(--sky)"></span> Comments
+        </div>
+        <div class="api-nav-item" onclick="showApiSection('connections',this)">
+          <span class="api-nav-dot" style="background:var(--bubblegum)"></span> Connections
+        </div>
+        <div class="api-nav-item" onclick="showApiSection('search',this)">
+          <span class="api-nav-dot" style="background:var(--success)"></span> Search &amp; Stats
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="api-content">
+
+    <!-- ═══ OVERVIEW ═══ -->
+    <div id="overview" class="api-section active">
+      <div class="api-section-header">
+        <h2>Overview ✦</h2>
+        <p>The ConnectMe API is a REST interface for accessing users, posts, comments, likes, and social connections.</p>
+      </div>
+
+      <div class="api-info-grid">
+        <div class="api-info-card">
+          <span class="api-info-icon">🔗</span>
+          <h3>Base URL</h3>
+          <code class="api-code-inline">http://localhost:5000/api</code>
+          <p>Prefix all requests with this URL</p>
+        </div>
+        <div class="api-info-card">
+          <span class="api-info-icon">📦</span>
+          <h3>Response Format</h3>
+          <code class="api-code-inline">application/json</code>
+          <p>All responses are JSON-encoded</p>
+        </div>
+        <div class="api-info-card">
+          <span class="api-info-icon">🍪</span>
+          <h3>Auth Method</h3>
+          <code class="api-code-inline">Session Cookie</code>
+          <p>HTTP cookie-based sessions</p>
+        </div>
+      </div>
+
+      <div class="api-alert api-alert-info">
+        <span class="api-alert-icon">💡</span>
+        <div>Public endpoints (listing users, posts, stats) work without a session. Protected endpoints require authentication via your session cookie.</div>
+      </div>
+
+      <div class="api-alert api-alert-warn">
+        <span class="api-alert-icon">⚠️</span>
+        <div>This is a <strong>development / training</strong> instance running locally. Do not expose to production without security hardening.</div>
+      </div>
+    </div>
+
+    <!-- ═══ AUTH ═══ -->
+    <div id="auth" class="api-section">
+      <div class="api-section-header">
+        <h2>Authentication 🔒</h2>
+        <p>ConnectMe uses session-based authentication via HTTP cookies.</p>
+      </div>
+
+      <div class="api-feature-list">
+        <div class="api-feature-item">
+          <h4>🍪 Session Cookie</h4>
+          <p>After a successful <code>/login</code>, a session cookie is automatically set. Include this cookie on all subsequent requests to authenticate.</p>
+        </div>
+        <div class="api-feature-item">
+          <h4>🌐 Public Endpoints</h4>
+          <p>Endpoints like <code>GET /api/users</code>, <code>GET /api/posts</code>, and <code>GET /api/stats</code> are publicly accessible without authentication.</p>
+        </div>
+        <div class="api-feature-item">
+          <h4>🔐 Protected Endpoints</h4>
+          <p>Any endpoint that creates, modifies, or deletes data requires a valid session. Requests without one return <code>401 Unauthorized</code>.</p>
+        </div>
+      </div>
+
+      <div class="api-section-divider">cURL Example</div>
+      <div class="api-code-wrap">
+        <div class="api-code-label">bash</div>
+        <pre class="api-code"><span class="api-c"># Pass your session cookie on protected requests</span>
+curl -X POST http://localhost:5000/api/posts/1/like \
+  --cookie <span class="api-s">"session=YOUR_SESSION_COOKIE"</span></pre>
+      </div>
+    </div>
+
+    <!-- ═══ ERRORS ═══ -->
+    <div id="errors" class="api-section">
+      <div class="api-section-header">
+        <h2>Error Codes 🚦</h2>
+        <p>Standard HTTP status codes indicate the result of every request.</p>
+      </div>
+
+      <div class="api-status-grid">
+        <div class="api-status-item"><div class="api-status-badge s2xx">200</div><div class="api-status-info"><strong>OK</strong><p>Request completed successfully</p></div></div>
+        <div class="api-status-item"><div class="api-status-badge s2xx">201</div><div class="api-status-info"><strong>Created</strong><p>Resource successfully created</p></div></div>
+        <div class="api-status-item"><div class="api-status-badge s4xx">400</div><div class="api-status-info"><strong>Bad Request</strong><p>Invalid or malformed parameters</p></div></div>
+        <div class="api-status-item"><div class="api-status-badge s4xx">401</div><div class="api-status-info"><strong>Unauthorized</strong><p>Missing or invalid session</p></div></div>
+        <div class="api-status-item"><div class="api-status-badge s4xx">403</div><div class="api-status-info"><strong>Forbidden</strong><p>Access denied to this resource</p></div></div>
+        <div class="api-status-item"><div class="api-status-badge s4xx">404</div><div class="api-status-info"><strong>Not Found</strong><p>Resource does not exist</p></div></div>
+        <div class="api-status-item"><div class="api-status-badge s5xx">500</div><div class="api-status-info"><strong>Server Error</strong><p>Unexpected internal error</p></div></div>
+      </div>
+    </div>
+
+    <!-- ═══ USERS ═══ -->
+    <div id="users" class="api-section">
+      <div class="api-section-header">
+        <h2>Users 👤</h2>
+        <p>Retrieve, update, and manage user profiles and photos.</p>
+      </div>
+
+      <div class="api-endpoint open">
+        <div class="api-endpoint-header" onclick="toggleApiEndpoint(this)">
+          <span class="api-method get">GET</span>
+          <span class="api-endpoint-path">/users</span>
+          <span class="api-chevron">▾</span>
+        </div>
+        <div class="api-endpoint-body">
+          <p class="api-endpoint-desc">Retrieve all users</p>
+          <div class="api-ep-section">
+            <h4>Response</h4>
+            <div class="api-code-wrap">
+              <div class="api-code-label">json</div>
+              <pre class="api-code">[
+  {
+    <span class="api-n">"id"</span>: <span class="api-p">1</span>,
+    <span class="api-n">"username"</span>: <span class="api-s">"john_doe"</span>,
+    <span class="api-n">"bio"</span>: <span class="api-s">"Software developer"</span>,
+    <span class="api-n">"views"</span>: <span class="api-p">42</span>
+  }
+]</pre>
+            </div>
+          </div>
+          <div class="api-ep-section">
+            <h4>Example</h4>
+            <div class="api-code-wrap">
+              <div class="api-code-label">bash</div>
+              <pre class="api-code">curl -X GET http://localhost:5000/api/users</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="api-endpoint">
+        <div class="api-endpoint-header" onclick="toggleApiEndpoint(this)">
+          <span class="api-method get">GET</span>
+          <span class="api-endpoint-path">/users/&lt;user_id&gt;</span>
+          <span class="api-chevron">▾</span>
+        </div>
+        <div class="api-endpoint-body">
+          <p class="api-endpoint-desc">Get a specific user by ID</p>
+          <div class="api-ep-section">
+            <h4>URL Parameters</h4>
+            <div class="api-param-list">
+              <div class="api-param"><span class="api-param-name">user_id</span><span class="api-param-type">integer</span><span class="api-param-desc">The user's ID</span></div>
+            </div>
+          </div>
+          <div class="api-ep-section">
+            <h4>Response</h4>
+            <div class="api-code-wrap">
+              <div class="api-code-label">json</div>
+              <pre class="api-code">{
+  <span class="api-n">"id"</span>: <span class="api-p">1</span>,
+  <span class="api-n">"username"</span>: <span class="api-s">"john_doe"</span>,
+  <span class="api-n">"bio"</span>: <span class="api-s">"Software developer"</span>,
+  <span class="api-n">"views"</span>: <span class="api-p">42</span>,
+  <span class="api-n">"api_key"</span>: <span class="api-s">"sk_live_..."</span>
+}</pre>
+            </div>
+          </div>
+          <div class="api-ep-section">
+            <h4>Example</h4>
+            <div class="api-code-wrap">
+              <div class="api-code-label">bash</div>
+              <pre class="api-code">curl -X GET http://localhost:5000/api/users/1</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="api-endpoint">
+        <div class="api-endpoint-header" onclick="toggleApiEndpoint(this)">
+          <span class="api-method post">POST</span>
+          <span class="api-endpoint-path">/users/&lt;user_id&gt;/update</span>
+          <span class="api-auth-pill">🔒 Auth Required</span>
+          <span class="api-chevron">▾</span>
+        </div>
+        <div class="api-endpoint-body">
+          <p class="api-endpoint-desc">Update a user's profile bio</p>
+          <div class="api-ep-section">
+            <h4>URL Parameters</h4>
+            <div class="api-param-list">
+              <div class="api-param"><span class="api-param-name">user_id</span><span class="api-param-type">integer</span><span class="api-param-desc">Optional — defaults to session user</span></div>
+            </div>
+          </div>
+          <div class="api-ep-section">
+            <h4>Body Parameters</h4>
+            <div class="api-param-list">
+              <div class="api-param"><span class="api-param-name">bio</span><span class="api-param-type">string</span><span class="api-param-desc">New biography text</span></div>
+            </div>
+          </div>
+          <div class="api-ep-section">
+            <h4>Response</h4>
+            <div class="api-code-wrap">
+              <div class="api-code-label">json</div>
+              <pre class="api-code">{ <span class="api-n">"status"</span>: <span class="api-s">"updated"</span> }</pre>
+            </div>
+          </div>
+          <div class="api-ep-section">
+            <h4>Example</h4>
+            <div class="api-code-wrap">
+              <div class="api-code-label">bash</div>
+              <pre class="api-code">curl -X POST http://localhost:5000/api/users/1/update \
+  -d <span class="api-s">"bio=New bio text"</span> \
+  -H <span class="api-s">"Content-Type: application/x-www-form-urlencoded"</span> \
+  --cookie <span class="api-s">"session=YOUR_SESSION_COOKIE"</span></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="api-endpoint">
+        <div class="api-endpoint-header" onclick="toggleApiEndpoint(this)">
+          <span class="api-method post">POST</span>
+          <span class="api-endpoint-path">/users/&lt;user_id&gt;/upload-photo</span>
+          <span class="api-auth-pill">🔒 Auth Required</span>
+          <span class="api-chevron">▾</span>
+        </div>
+        <div class="api-endpoint-body">
+          <p class="api-endpoint-desc">Upload a profile photo</p>
+          <div class="api-ep-section">
+            <h4>Form Parameters</h4>
+            <div class="api-param-list">
+              <div class="api-param"><span class="api-param-name">file</span><span class="api-param-type">file</span><span class="api-param-desc">Image file (multipart/form-data)</span></div>
+            </div>
+          </div>
+          <div class="api-ep-section">
+            <h4>Response</h4>
+            <div class="api-code-wrap">
+              <div class="api-code-label">json</div>
+              <pre class="api-code">{
+  <span class="api-n">"success"</span>: <span class="api-k">true</span>,
+  <span class="api-n">"photo_path"</span>: <span class="api-s">"uploads/profile_1_1234567890.jpg"</span>
+}</pre>
+            </div>
+          </div>
+          <div class="api-ep-section">
+            <h4>Example</h4>
+            <div class="api-code-wrap">
+              <div class="api-code-label">bash</div>
+              <pre class="api-code">curl -X POST http://localhost:5000/api/users/1/upload-photo \
+  -F <span class="api-s">"file=@profile.jpg"</span> \
+  --cookie <span class="api-s">"session=YOUR_SESSION_COOKIE"</span></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="api-endpoint">
+        <div class="api-endpoint-header" onclick="toggleApiEndpoint(this)">
+          <span class="api-method get">GET</span>
+          <span class="api-endpoint-path">/users/&lt;user_id&gt;/posts</span>
+          <span class="api-chevron">▾</span>
+        </div>
+        <div class="api-endpoint-body">
+          <p class="api-endpoint-desc">Get all posts by a specific user</p>
+          <div class="api-ep-section">
+            <h4>URL Parameters</h4>
+            <div class="api-param-list">
+              <div class="api-param"><span class="api-param-name">user_id</span><span class="api-param-type">integer</span><span class="api-param-desc">The user's ID</span></div>
+            </div>
+          </div>
+          <div class="api-ep-section">
+            <h4>Response</h4>
+            <div class="api-code-wrap">
+              <div class="api-code-label">json</div>
+              <pre class="api-code">[
+  {
+    <span class="api-n">"id"</span>: <span class="api-p">1</span>,
+    <span class="api-n">"user_id"</span>: <span class="api-p">1</span>,
+    <span class="api-n">"content"</span>: <span class="api-s">"Hello world!"</span>,
+    <span class="api-n">"image"</span>: <span class="api-s">"image.jpg"</span>,
+    <span class="api-n">"created_at"</span>: <span class="api-s">"2024-01-01 12:00:00"</span>,
+    <span class="api-n">"likes"</span>: <span class="api-p">5</span>
+  }
+]</pre>
+            </div>
+          </div>
+          <div class="api-ep-section">
+            <h4>Example</h4>
+            <div class="api-code-wrap">
+              <div class="api-code-label">bash</div>
+              <pre class="api-code">curl -X GET http://localhost:5000/api/users/1/posts</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="api-endpoint">
+        <div class="api-endpoint-header" onclick="toggleApiEndpoint(this)">
+          <span class="api-method delete">DELETE</span>
+          <span class="api-endpoint-path">/users/&lt;user_id&gt;/delete</span>
+          <span class="api-auth-pill">🔒 Auth Required</span>
+          <span class="api-chevron">▾</span>
+        </div>
+        <div class="api-endpoint-body">
+          <p class="api-endpoint-desc">Delete a user account</p>
+          <div class="api-ep-section">
+            <h4>Response</h4>
+            <div class="api-code-wrap">
+              <div class="api-code-label">json</div>
+              <pre class="api-code">{ <span class="api-n">"status"</span>: <span class="api-s">"deleted"</span> }</pre>
+            </div>
+          </div>
+          <div class="api-ep-section">
+            <h4>Example</h4>
+            <div class="api-code-wrap">
+              <div class="api-code-label">bash</div>
+              <pre class="api-code">curl -X DELETE http://localhost:5000/api/users/1/delete \
+  --cookie <span class="api-s">"session=YOUR_SESSION_COOKIE"</span></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ POSTS ═══ -->
+    <div id="posts" class="api-section">
+      <div class="api-section-header">
+        <h2>Posts 📝</h2>
+        <p>Create, retrieve, like, and delete posts.</p>
+      </div>
+
+      <div class="api-endpoint open">
+        <div class="api-endpoint-header" onclick="toggleApiEndpoint(this)">
+          <span class="api-method get">GET</span>
+          <span class="api-endpoint-path">/posts</span>
+          <span class="api-chevron">▾</span>
+        </div>
+        <div class="api-endpoint-body">
+          <p class="api-endpoint-desc">Retrieve all posts</p>
+          <div class="api-ep-section">
+            <h4>Response</h4>
+            <div class="api-code-wrap">
+              <div class="api-code-label">json</div>
+              <pre class="api-code">[
+  {
+    <span class="api-n">"id"</span>: <span class="api-p">1</span>,
+    <span class="api-n">"user_id"</span>: <span class="api-p">1</span>,
+    <span class="api-n">"content"</span>: <span class="api-s">"Hello world!"</span>,
+    <span class="api-n">"image"</span>: <span class="api-s">"image.jpg"</span>,
+    <span class="api-n">"created_at"</span>: <span class="api-s">"2024-01-01 12:00:00"</span>,
+    <span class="api-n">"likes"</span>: <span class="api-p">5</span>,
+    <span class="api-n">"author"</span>: <span class="api-s">"john_doe"</span>
+  }
+]</pre>
+            </div>
+          </div>
+          <div class="api-ep-section">
+            <h4>Example</h4>
+            <div class="api-code-wrap">
+              <div class="api-code-label">bash</div>
+              <pre class="api-code">curl -X GET http://localhost:5000/api/posts</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="api-endpoint">
+        <div class="api-endpoint-header" onclick="toggleApiEndpoint(this)">
+          <span class="api-method get">GET</span>
+          <span class="api-endpoint-path">/posts/&lt;post_id&gt;</span>
+          <span class="api-chevron">▾</span>
+        </div>
+        <div class="api-endpoint-body">
+          <p class="api-endpoint-desc">Get a specific post by ID</p>
+          <div class="api-ep-section">
+            <h4>URL Parameters</h4>
+            <div class="api-param-list">
+              <div class="api-param"><span class="api-param-name">post_id</span><span class="api-param-type">integer</span><span class="api-param-desc">The post's ID</span></div>
+            </div>
+          </div>
+          <div class="api-ep-section">
+            <h4>Response</h4>
+            <div class="api-code-wrap">
+              <div class="api-code-label">json</div>
+              <pre class="api-code">{
+  <span class="api-n">"id"</span>: <span class="api-p">1</span>,
+  <span class="api-n">"user_id"</span>: <span class="api-p">1</span>,
+  <span class="api-n">"content"</span>: <span class="api-s">"Hello world!"</span>,
+  <span class="api-n">"image"</span>: <span class="api-s">"image.jpg"</span>,
+  <span class="api-n">"created_at"</span>: <span class="api-s">"2024-01-01 12:00:00"</span>,
+  <span class="api-n">"likes"</span>: <span class="api-p">5</span>,
+  <span class="api-n">"author"</span>: <span class="api-s">"john_doe"</span>,
+  <span class="api-n">"author_bio"</span>: <span class="api-s">"Software developer"</span>
+}</pre>
+            </div>
+          </div>
+          <div class="api-ep-section">
+            <h4>Example</h4>
+            <div class="api-code-wrap">
+              <div class="api-code-label">bash</div>
+              <pre class="api-code">curl -X GET http://localhost:5000/api/posts/1</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="api-endpoint">
+        <div class="api-endpoint-header" onclick="toggleApiEndpoint(this)">
+          <span class="api-method post">POST</span>
+          <span class="api-endpoint-path">/posts/&lt;post_id&gt;/like</span>
+          <span class="api-auth-pill">🔒 Auth Required</span>
+          <span class="api-chevron">▾</span>
+        </div>
+        <div class="api-endpoint-body">
+          <p class="api-endpoint-desc">Toggle like on a post. Calling again on a liked post unlikes it.</p>
+          <div class="api-ep-section">
+            <h4>Response</h4>
+            <div class="api-code-wrap">
+              <div class="api-code-label">json</div>
+              <pre class="api-code">{ <span class="api-n">"liked"</span>: <span class="api-k">true</span>, <span class="api-n">"likes_count"</span>: <span class="api-p">6</span> }</pre>
+            </div>
+          </div>
+          <div class="api-ep-section">
+            <h4>Example</h4>
+            <div class="api-code-wrap">
+              <div class="api-code-label">bash</div>
+              <pre class="api-code">curl -X POST http://localhost:5000/api/posts/1/like \
+  --cookie <span class="api-s">"session=YOUR_SESSION_COOKIE"</span></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="api-endpoint">
+        <div class="api-endpoint-header" onclick="toggleApiEndpoint(this)">
+          <span class="api-method delete">DELETE</span>
+          <span class="api-endpoint-path">/posts/&lt;post_id&gt;/delete</span>
+          <span class="api-auth-pill">🔒 Auth Required</span>
+          <span class="api-chevron">▾</span>
+        </div>
+        <div class="api-endpoint-body">
+          <p class="api-endpoint-desc">Delete a post</p>
+          <div class="api-ep-section">
+            <h4>Response</h4>
+            <div class="api-code-wrap">
+              <div class="api-code-label">json</div>
+              <pre class="api-code">{ <span class="api-n">"status"</span>: <span class="api-s">"deleted"</span> }</pre>
+            </div>
+          </div>
+          <div class="api-ep-section">
+            <h4>Example</h4>
+            <div class="api-code-wrap">
+              <div class="api-code-label">bash</div>
+              <pre class="api-code">curl -X DELETE http://localhost:5000/api/posts/1/delete \
+  --cookie <span class="api-s">"session=YOUR_SESSION_COOKIE"</span></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ COMMENTS ═══ -->
+    <div id="comments" class="api-section">
+      <div class="api-section-header">
+        <h2>Comments 💬</h2>
+        <p>Fetch and add comments on posts.</p>
+      </div>
+
+      <div class="api-endpoint open">
+        <div class="api-endpoint-header" onclick="toggleApiEndpoint(this)">
+          <span class="api-method get">GET</span>
+          <span class="api-endpoint-path">/posts/&lt;post_id&gt;/comments</span>
+          <span class="api-auth-pill">🔒 Auth Required</span>
+          <span class="api-chevron">▾</span>
+        </div>
+        <div class="api-endpoint-body">
+          <p class="api-endpoint-desc">Get all comments for a post</p>
+          <div class="api-ep-section">
+            <h4>URL Parameters</h4>
+            <div class="api-param-list">
+              <div class="api-param"><span class="api-param-name">post_id</span><span class="api-param-type">integer</span><span class="api-param-desc">The post's ID</span></div>
+            </div>
+          </div>
+          <div class="api-ep-section">
+            <h4>Response</h4>
+            <div class="api-code-wrap">
+              <div class="api-code-label">json</div>
+              <pre class="api-code">[
+  {
+    <span class="api-n">"id"</span>: <span class="api-p">1</span>,
+    <span class="api-n">"user_id"</span>: <span class="api-p">2</span>,
+    <span class="api-n">"content"</span>: <span class="api-s">"Great post!"</span>,
+    <span class="api-n">"created_at"</span>: <span class="api-s">"2024-01-01 12:30:00"</span>,
+    <span class="api-n">"username"</span>: <span class="api-s">"jane_doe"</span>
+  }
+]</pre>
+            </div>
+          </div>
+          <div class="api-ep-section">
+            <h4>Example</h4>
+            <div class="api-code-wrap">
+              <div class="api-code-label">bash</div>
+              <pre class="api-code">curl -X GET http://localhost:5000/api/posts/1/comments \
+  --cookie <span class="api-s">"session=YOUR_SESSION_COOKIE"</span></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="api-endpoint">
+        <div class="api-endpoint-header" onclick="toggleApiEndpoint(this)">
+          <span class="api-method post">POST</span>
+          <span class="api-endpoint-path">/posts/&lt;post_id&gt;/comments</span>
+          <span class="api-auth-pill">🔒 Auth Required</span>
+          <span class="api-chevron">▾</span>
+        </div>
+        <div class="api-endpoint-body">
+          <p class="api-endpoint-desc">Add a comment to a post</p>
+          <div class="api-ep-section">
+            <h4>Request Body (JSON)</h4>
+            <div class="api-param-list">
+              <div class="api-param"><span class="api-param-name">content</span><span class="api-param-type">string</span><span class="api-param-desc">Comment text</span></div>
+            </div>
+          </div>
+          <div class="api-ep-section">
+            <h4>Request Body</h4>
+            <div class="api-code-wrap">
+              <div class="api-code-label">json</div>
+              <pre class="api-code">{ <span class="api-n">"content"</span>: <span class="api-s">"Great post!"</span> }</pre>
+            </div>
+          </div>
+          <div class="api-ep-section">
+            <h4>Response</h4>
+            <div class="api-code-wrap">
+              <div class="api-code-label">json</div>
+              <pre class="api-code">[
+  {
+    <span class="api-n">"id"</span>: <span class="api-p">1</span>,
+    <span class="api-n">"user_id"</span>: <span class="api-p">2</span>,
+    <span class="api-n">"content"</span>: <span class="api-s">"Great post!"</span>,
+    <span class="api-n">"created_at"</span>: <span class="api-s">"2024-01-01 12:30:00"</span>,
+    <span class="api-n">"username"</span>: <span class="api-s">"jane_doe"</span>
+  }
+]</pre>
+            </div>
+          </div>
+          <div class="api-ep-section">
+            <h4>Example</h4>
+            <div class="api-code-wrap">
+              <div class="api-code-label">bash</div>
+              <pre class="api-code">curl -X POST http://localhost:5000/api/posts/1/comments \
+  -H <span class="api-s">"Content-Type: application/json"</span> \
+  -d <span class="api-s">'{"content":"Great post!"}'</span> \
+  --cookie <span class="api-s">"session=YOUR_SESSION_COOKIE"</span></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ CONNECTIONS ═══ -->
+    <div id="connections" class="api-section">
+      <div class="api-section-header">
+        <h2>Connections 🔗</h2>
+        <p>Manage social connections between users.</p>
+      </div>
+
+      <div class="api-endpoint open">
+        <div class="api-endpoint-header" onclick="toggleApiEndpoint(this)">
+          <span class="api-method post">POST</span>
+          <span class="api-endpoint-path">/connections/&lt;user_id&gt;</span>
+          <span class="api-auth-pill">🔒 Auth Required</span>
+          <span class="api-chevron">▾</span>
+        </div>
+        <div class="api-endpoint-body">
+          <p class="api-endpoint-desc">Connect with another user</p>
+          <div class="api-ep-section">
+            <h4>URL Parameters</h4>
+            <div class="api-param-list">
+              <div class="api-param"><span class="api-param-name">user_id</span><span class="api-param-type">integer</span><span class="api-param-desc">ID of the user to connect with</span></div>
+            </div>
+          </div>
+          <div class="api-ep-section">
+            <h4>Response</h4>
+            <div class="api-code-wrap">
+              <div class="api-code-label">json</div>
+              <pre class="api-code">{ <span class="api-n">"status"</span>: <span class="api-s">"connected"</span> }</pre>
+            </div>
+          </div>
+          <div class="api-ep-section">
+            <h4>Example</h4>
+            <div class="api-code-wrap">
+              <div class="api-code-label">bash</div>
+              <pre class="api-code">curl -X POST http://localhost:5000/api/connections/2 \
+  --cookie <span class="api-s">"session=YOUR_SESSION_COOKIE"</span></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="api-endpoint">
+        <div class="api-endpoint-header" onclick="toggleApiEndpoint(this)">
+          <span class="api-method delete">DELETE</span>
+          <span class="api-endpoint-path">/connections/&lt;user_id&gt;</span>
+          <span class="api-auth-pill">🔒 Auth Required</span>
+          <span class="api-chevron">▾</span>
+        </div>
+        <div class="api-endpoint-body">
+          <p class="api-endpoint-desc">Disconnect from another user</p>
+          <div class="api-ep-section">
+            <h4>URL Parameters</h4>
+            <div class="api-param-list">
+              <div class="api-param"><span class="api-param-name">user_id</span><span class="api-param-type">integer</span><span class="api-param-desc">ID of the user to disconnect from</span></div>
+            </div>
+          </div>
+          <div class="api-ep-section">
+            <h4>Response</h4>
+            <div class="api-code-wrap">
+              <div class="api-code-label">json</div>
+              <pre class="api-code">{ <span class="api-n">"status"</span>: <span class="api-s">"disconnected"</span> }</pre>
+            </div>
+          </div>
+          <div class="api-ep-section">
+            <h4>Example</h4>
+            <div class="api-code-wrap">
+              <div class="api-code-label">bash</div>
+              <pre class="api-code">curl -X DELETE http://localhost:5000/api/connections/2 \
+  --cookie <span class="api-s">"session=YOUR_SESSION_COOKIE"</span></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SEARCH & STATS ═══ -->
+    <div id="search" class="api-section">
+      <div class="api-section-header">
+        <h2>Search &amp; Stats 🔍</h2>
+        <p>Search posts and users, and retrieve application statistics.</p>
+      </div>
+
+      <div class="api-endpoint open">
+        <div class="api-endpoint-header" onclick="toggleApiEndpoint(this)">
+          <span class="api-method get">GET</span>
+          <span class="api-endpoint-path">/search</span>
+          <span class="api-chevron">▾</span>
+        </div>
+        <div class="api-endpoint-body">
+          <p class="api-endpoint-desc">Search posts and users by keyword</p>
+          <div class="api-ep-section">
+            <h4>Query Parameters</h4>
+            <div class="api-param-list">
+              <div class="api-param"><span class="api-param-name">q</span><span class="api-param-type">string</span><span class="api-param-desc">Search keyword — matches post content and usernames</span></div>
+            </div>
+          </div>
+          <div class="api-ep-section">
+            <h4>Response</h4>
+            <div class="api-code-wrap">
+              <div class="api-code-label">json</div>
+              <pre class="api-code">[
+  {
+    <span class="api-n">"id"</span>: <span class="api-p">1</span>,
+    <span class="api-n">"user_id"</span>: <span class="api-p">1</span>,
+    <span class="api-n">"content"</span>: <span class="api-s">"Hello world!"</span>,
+    <span class="api-n">"created_at"</span>: <span class="api-s">"2024-01-01 12:00:00"</span>,
+    <span class="api-n">"author"</span>: <span class="api-s">"john_doe"</span>
+  }
+]</pre>
+            </div>
+          </div>
+          <div class="api-ep-section">
+            <h4>Example</h4>
+            <div class="api-code-wrap">
+              <div class="api-code-label">bash</div>
+              <pre class="api-code">curl -X GET <span class="api-s">"http://localhost:5000/api/search?q=hello"</span></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="api-endpoint">
+        <div class="api-endpoint-header" onclick="toggleApiEndpoint(this)">
+          <span class="api-method get">GET</span>
+          <span class="api-endpoint-path">/stats</span>
+          <span class="api-chevron">▾</span>
+        </div>
+        <div class="api-endpoint-body">
+          <p class="api-endpoint-desc">Get aggregate application statistics</p>
+          <div class="api-ep-section">
+            <h4>Response</h4>
+            <div class="api-code-wrap">
+              <div class="api-code-label">json</div>
+              <pre class="api-code">{
+  <span class="api-n">"users"</span>: <span class="api-p">100</span>,
+  <span class="api-n">"posts"</span>: <span class="api-p">500</span>,
+  <span class="api-n">"comments"</span>: <span class="api-p">1200</span>,
+  <span class="api-n">"connections"</span>: <span class="api-p">250</span>,
+  <span class="api-n">"likes"</span>: <span class="api-p">3000</span>,
+  <span class="api-n">"db_version"</span>: <span class="api-s">"3.37.0"</span>
+}</pre>
+            </div>
+          </div>
+          <div class="api-ep-section">
+            <h4>Example</h4>
+            <div class="api-code-wrap">
+              <div class="api-code-label">bash</div>
+              <pre class="api-code">curl -X GET http://localhost:5000/api/stats</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+function showApiSection(id, el) {
+  document.querySelectorAll('.api-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.api-nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (el) el.classList.add('active');
+}
+
+function toggleApiEndpoint(header) {
+  const ep = header.closest('.api-endpoint');
+  ep.classList.toggle('open');
+}
+
+function copyApiCode(btn) {
+  const pre = btn.closest('.api-code-wrap').querySelector('pre');
+  navigator.clipboard.writeText(pre.innerText).then(() => {
+    btn.textContent = 'Copied!';
+    btn.classList.add('api-copied');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('api-copied'); }, 1800);
+  });
+}
+
+document.querySelectorAll('.api-endpoint:not(:first-of-type)').forEach(ep => ep.classList.remove('open'));
+</script>
+{% endblock %}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+
+body {
+  font-family: var(--font-body);
+  background: var(--background);
+  color: var(--text);
+  line-height: 1.6;
+  background-image:
+    radial-gradient(circle at 10% 20%, #ff3fa412 0, transparent 40%),
+    radial-gradient(circle at 90% 80%, #4f46e510 0, transparent 40%),
+    radial-gradient(circle at 50% 105%, #4de8ff08 0, transparent 40%);
+}
+
+/* ─── HERO ─────────────────────────────── */
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: 5rem 2rem 4rem;
+  background: linear-gradient(135deg, var(--electric) 0%, #7c3aed 50%, var(--hot-pink) 100%);
+  text-align: center;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Ccircle cx='30' cy='30' r='4'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  pointer-events: none;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  background: rgba(255,255,255,.15);
+  border: 1.5px solid rgba(255,255,255,.3);
+  border-radius: 999px;
+  padding: .4rem 1rem;
+  font-size: .8rem;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  margin-bottom: 1.5rem;
+  backdrop-filter: blur(6px);
+}
+
+.hero-badge span { font-size: .9rem; }
+
+.hero h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  color: #fff;
+  letter-spacing: .02em;
+  margin-bottom: .6rem;
+  text-shadow: 4px 4px 0 rgba(0,0,0,.15);
+  animation: heroSlide .6s var(--spring) both;
+}
+
+@keyframes heroSlide {
+  from { opacity:0; transform: translateY(20px) }
+  to   { opacity:1; transform: translateY(0) }
+}
+
+.hero p {
+  color: rgba(255,255,255,.85);
+  font-size: 1.1rem;
+  max-width: 520px;
+  margin: 0 auto 2.5rem;
+  animation: heroSlide .7s .1s var(--spring) both;
+}
+
+.hero-chips {
+  display: flex;
+  gap: .75rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  animation: heroSlide .8s .2s var(--spring) both;
+}
+
+.hero-chip {
+  background: rgba(255,255,255,.2);
+  border: 1.5px solid rgba(255,255,255,.35);
+  border-radius: 999px;
+  padding: .45rem 1.1rem;
+  font-size: .85rem;
+  font-weight: 600;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  backdrop-filter: blur(4px);
+}
+
+.hero-floats {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.float {
+  position: absolute;
+  border-radius: 50%;
+  opacity: .12;
+  animation: floatBob 6s ease-in-out infinite;
+}
+
+.float:nth-child(1){width:120px;height:120px;background:var(--sun);top:10%;left:5%;animation-delay:0s}
+.float:nth-child(2){width:80px;height:80px;background:var(--sky);top:20%;right:8%;animation-delay:1.5s}
+.float:nth-child(3){width:60px;height:60px;background:var(--lime);bottom:15%;left:12%;animation-delay:3s}
+.float:nth-child(4){width:100px;height:100px;background:var(--bubblegum);bottom:10%;right:5%;animation-delay:4.5s}
+
+@keyframes floatBob {
+  0%,100%{transform:translateY(0) rotate(0deg)}
+  50%{transform:translateY(-18px) rotate(5deg)}
+}
+
+/* ─── LAYOUT ────────────────────────────── */
+.layout {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem;
+  gap: 2.5rem;
+  align-items: start;
+}
+
+/* ─── SIDEBAR ───────────────────────────── */
+.sidebar {
+  position: sticky;
+  top: 1.5rem;
+}
+
+.sidebar-inner {
+  background: var(--surface);
+  border-radius: 20px;
+  border: 2.5px solid var(--border);
+  box-shadow: 4px 4px 0 #c084fc33;
+  overflow: hidden;
+}
+
+.sidebar-header {
+  background: linear-gradient(135deg, var(--electric), var(--hot-pink));
+  padding: 1.2rem 1.5rem;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  color: #fff;
+  letter-spacing: .03em;
+}
+
+.nav-group { padding: .8rem 0; border-bottom: 2px dashed var(--border); }
+.nav-group:last-child { border-bottom: none; }
+
+.nav-group-title {
+  font-size: .7rem;
+  font-weight: 900;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--text-light);
+  padding: .5rem 1.5rem .3rem;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  padding: .5rem 1.5rem;
+  font-size: .88rem;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+  border-left: 3px solid transparent;
+  transition: all .18s var(--ease);
+  user-select: none;
+}
+
+.nav-item:hover {
+  color: var(--electric);
+  background: rgba(79,70,229,.06);
+  border-left-color: var(--electric);
+}
+
+.nav-item.active {
+  color: var(--electric);
+  background: rgba(79,70,229,.1);
+  border-left-color: var(--electric);
+  font-weight: 700;
+}
+
+.nav-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  transition: transform .2s var(--spring);
+}
+
+.nav-item.active .nav-dot, .nav-item:hover .nav-dot {
+  transform: scale(1.4);
+}
+
+/* ─── CONTENT ───────────────────────────── */
+.content { min-width: 0; }
+
+.section { display: none; animation: fadeUp .35s var(--ease) both; }
+.section.active { display: block; }
+
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(12px) }
+  to   { opacity:1; transform:translateY(0) }
+}
+
+.section-header {
+  margin-bottom: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 3px solid var(--electric);
+}
+
+.section-header h2 {
+  font-family: var(--font-display);
+  font-size: 2.2rem;
+  color: var(--text);
+  margin-bottom: .3rem;
+}
+
+.section-header p {
+  color: var(--text-light);
+  font-size: 1rem;
+}
+
+/* ─── INFO CARDS ────────────────────────── */
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 2rem;
+}
+
+.info-card {
+  background: var(--surface);
+  border: 2.5px solid var(--border);
+  border-radius: 18px;
+  padding: 1.4rem;
+  box-shadow: 3px 3px 0 #e8d5f5;
+  transition: all .2s var(--spring);
+}
+
+.info-card:hover {
+  border-color: var(--electric);
+  box-shadow: 4px 4px 0 var(--electric);
+  transform: translate(-2px, -2px);
+}
+
+.info-card-icon {
+  font-size: 1.6rem;
+  margin-bottom: .6rem;
+  display: block;
+}
+
+.info-card h3 {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  color: var(--electric);
+  margin-bottom: .5rem;
+}
+
+.info-card code {
+  font-family: var(--font-mono);
+  font-size: .82rem;
+  background: rgba(79,70,229,.08);
+  color: var(--electric);
+  padding: .25rem .55rem;
+  border-radius: 6px;
+  display: block;
+  word-break: break-all;
+}
+
+.info-card p {
+  margin-top: .5rem;
+  font-size: .85rem;
+  color: var(--text-light);
+}
+
+/* ─── ALERTS ────────────────────────────── */
+.alert {
+  display: flex;
+  gap: .9rem;
+  align-items: flex-start;
+  padding: 1rem 1.25rem;
+  border-radius: 14px;
+  margin-bottom: 1.5rem;
+  font-size: .9rem;
+  font-weight: 500;
+}
+
+.alert-icon { font-size: 1.2rem; flex-shrink: 0; margin-top: .05rem; }
+.alert-info { background: rgba(77,232,255,.1); border: 2px solid var(--sky); color: var(--text); }
+.alert-warn { background: rgba(255,233,78,.12); border: 2px solid var(--sun); color: var(--text); }
+.alert-danger { background: rgba(255,107,107,.1); border: 2px solid var(--coral); color: var(--text); }
+
+/* ─── FEATURE LIST ──────────────────────── */
+.feature-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.feature-item {
+  background: linear-gradient(135deg, rgba(79,70,229,.04), rgba(255,63,164,.04));
+  border: 2px solid var(--border);
+  border-left: 4px solid var(--electric);
+  border-radius: 14px;
+  padding: 1.1rem 1.3rem;
+}
+
+.feature-item h4 {
+  font-size: .95rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: .25rem;
+}
+
+.feature-item p { font-size: .88rem; color: var(--text-light); }
+
+/* ─── STATUS CODES ──────────────────────── */
+.status-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.status-item {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  padding: 1.1rem 1.3rem;
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  transition: all .2s var(--ease);
+}
+
+.status-item:hover { transform: translateY(-2px); box-shadow: 3px 4px 0 var(--border); }
+
+.status-badge {
+  min-width: 56px;
+  height: 42px;
+  border-radius: 10px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: .9rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.s2xx { background: rgba(29,214,142,.15); color: #0d9e68; }
+.s4xx { background: rgba(255,107,107,.15); color: #d94f4f; }
+.s5xx { background: rgba(255,127,0,.15); color: #c46400; }
+
+.status-info strong { display: block; font-size: .9rem; margin-bottom: .2rem; }
+.status-info p { font-size: .82rem; color: var(--text-light); }
+
+/* ─── ENDPOINT CARD ─────────────────────── */
+.endpoint {
+  background: var(--surface);
+  border: 2.5px solid var(--border);
+  border-radius: 20px;
+  margin-bottom: 2rem;
+  overflow: hidden;
+  box-shadow: 3px 3px 0 #e8d5f5;
+  transition: all .2s var(--ease);
+}
+
+.endpoint:hover {
+  border-color: var(--electric);
+  box-shadow: 5px 5px 0 #c084fc44;
+}
+
+.endpoint-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.1rem 1.5rem;
+  background: linear-gradient(135deg, rgba(79,70,229,.06), rgba(255,63,164,.05));
+  border-bottom: 2px solid var(--border);
+  flex-wrap: wrap;
+  cursor: pointer;
+  user-select: none;
+}
+
+.method {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: .78rem;
+  letter-spacing: .06em;
+  padding: .35rem .8rem;
+  border-radius: 8px;
+  border: 2px solid;
+  min-width: 58px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.method.get { background: #dbeafe; color: #1d4ed8; border-color: #93c5fd; }
+.method.post { background: #d1fae5; color: #065f46; border-color: #6ee7b7; }
+.method.delete { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+
+.endpoint-path {
+  font-family: var(--font-mono);
+  font-size: .95rem;
+  font-weight: 600;
+  color: var(--electric);
+  word-break: break-all;
+  flex: 1;
+}
+
+.auth-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  background: rgba(255,107,107,.1);
+  border: 1.5px solid var(--coral);
+  color: var(--coral);
+  padding: .25rem .7rem;
+  border-radius: 999px;
+  font-size: .75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.chevron {
+  margin-left: auto;
+  font-size: 1.1rem;
+  color: var(--text-light);
+  transition: transform .25s var(--ease);
+  flex-shrink: 0;
+}
+
+.endpoint.open .chevron { transform: rotate(180deg); }
+
+.endpoint-body {
+  display: none;
+  padding: 1.5rem;
+  border-top: 2px dashed var(--border);
+}
+
+.endpoint.open .endpoint-body { display: block; }
+
+.endpoint-desc {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 1.5rem;
+}
+
+.ep-section { margin-bottom: 1.4rem; }
+.ep-section:last-child { margin-bottom: 0; }
+
+.ep-section h4 {
+  font-size: .75rem;
+  font-weight: 900;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--electric);
+  margin-bottom: .7rem;
+}
+
+.param-list { display: flex; flex-direction: column; gap: .5rem; }
+
+.param {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  background: rgba(79,70,229,.05);
+  border-left: 3px solid var(--electric);
+  border-radius: 8px;
+  padding: .55rem .9rem;
+  font-family: var(--font-mono);
+  font-size: .83rem;
+}
+
+.param-name { color: var(--electric); font-weight: 600; }
+.param-type {
+  background: rgba(255,107,107,.12);
+  color: var(--coral);
+  padding: .15rem .45rem;
+  border-radius: 5px;
+  font-size: .72rem;
+  font-weight: 600;
+  font-style: italic;
+}
+
+.param-desc { color: var(--text-light); font-size: .82rem; font-family: var(--font-body); font-style: italic; }
+
+/* ─── CODE BLOCK ────────────────────────── */
+.code-wrap {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  margin: 0;
+}
+
+.code-label {
+  background: rgba(255,255,255,.08);
+  padding: .45rem 1rem;
+  font-size: .72rem;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.5);
+  border-bottom: 1px solid rgba(255,255,255,.08);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.copy-btn {
+  background: rgba(255,255,255,.1);
+  border: 1px solid rgba(255,255,255,.2);
+  color: rgba(255,255,255,.7);
+  border-radius: 6px;
+  padding: .2rem .6rem;
+  font-size: .7rem;
+  font-family: var(--font-body);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .15s;
+  letter-spacing: .05em;
+}
+
+.copy-btn:hover { background: rgba(255,255,255,.2); color: #fff; }
+.copy-btn.copied { background: rgba(29,214,142,.3); color: var(--lime); border-color: var(--lime); }
+
+pre.code {
+  background: #130d22;
+  margin: 0;
+  padding: 1.1rem 1.25rem;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: .82rem;
+  line-height: 1.65;
+  color: #c8b8f8;
+  border: 2px solid #2a1a4a;
+  border-top: none;
+  border-radius: 0 0 14px 14px;
+}
+
+pre.code .k { color: #ff79c6; }
+pre.code .s { color: #f1fa8c; }
+pre.code .n { color: #8be9fd; }
+pre.code .p { color: #bd93f9; }
+pre.code .c { color: #6272a4; }
+
+/* ─── RESPONSE TAB ──────────────────────── */
+.tabs { display: flex; gap: .5rem; margin-bottom: -.1rem; }
+
+.tab {
+  padding: .45rem 1rem;
+  border-radius: 10px 10px 0 0;
+  font-size: .8rem;
+  font-weight: 700;
+  color: var(--text-light);
+  cursor: pointer;
+  border: 2px solid transparent;
+  border-bottom: none;
+  transition: all .15s;
+}
+
+.tab.active {
+  background: #130d22;
+  color: #c8b8f8;
+  border-color: #2a1a4a;
+  border-bottom: 2px solid #130d22;
+}
+
+/* ─── SECTION DIVIDER ───────────────────── */
+.section-divider {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  color: var(--text);
+  padding: 1rem 0 1.2rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 2px dashed var(--border);
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+}
+
+.section-divider::after {
+  content: '';
+  flex: 1;
+  height: 2px;
+  background: linear-gradient(90deg, var(--border), transparent);
+}
+
+/* ─── SCROLLBAR ─────────────────────────── */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--surface-alt); border-radius: 10px; }
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(var(--electric), var(--hot-pink));
+  border-radius: 10px;
+  border: 2px solid var(--surface-alt);
+}
+
+/* ─── RESPONSIVE ────────────────────────── */
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+    padding: 1.5rem 1rem;
+  }
+  .sidebar { position: static; }
+  .sidebar-inner {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .sidebar-header { grid-column: 1 / -1; }
+  .nav-group { border-bottom: none; border-right: 2px dashed var(--border); }
+  .nav-group-title { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-floats">
+    <div class="float"></div><div class="float"></div>
+    <div class="float"></div><div class="float"></div>
+  </div>
+  <div class="hero-badge"><span>✦</span> ConnectMe REST API &nbsp;·&nbsp; v1.0 <span>✦</span></div>
+  <h1>API Documentation</h1>
+  <p>Everything you need to build on top of ConnectMe — users, posts, connections, and more.</p>
+  <div class="hero-chips">
+    <div class="hero-chip">🔗 Base: localhost:5000/api</div>
+    <div class="hero-chip">📦 JSON Responses</div>
+    <div class="hero-chip">🍪 Session Auth</div>
+    <div class="hero-chip">⚡ No Rate Limits</div>
+  </div>
+</div>
+
+<!-- MAIN LAYOUT -->
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+      <div class="sidebar-header">📖 Navigation</div>
+
+      <div class="nav-group">
+        <div class="nav-group-title">Getting Started</div>
+        <div class="nav-item active" onclick="showSection('overview',this)">
+          <span class="nav-dot" style="background:var(--electric)"></span> Overview
+        </div>
+        <div class="nav-item" onclick="showSection('auth',this)">
+          <span class="nav-dot" style="background:var(--hot-pink)"></span> Authentication
+        </div>
+        <div class="nav-item" onclick="showSection('errors',this)">
+          <span class="nav-dot" style="background:var(--coral)"></span> Error Codes
+        </div>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-title">Endpoints</div>
+        <div class="nav-item" onclick="showSection('users',this)">
+          <span class="nav-dot" style="background:var(--sun)"></span> Users
+        </div>
+        <div class="nav-item" onclick="showSection('posts',this)">
+          <span class="nav-dot" style="background:var(--lime)"></span> Posts
+        </div>
+        <div class="nav-item" onclick="showSection('comments',this)">
+          <span class="nav-dot" style="background:var(--sky)"></span> Comments
+        </div>
+        <div class="nav-item" onclick="showSection('connections',this)">
+          <span class="nav-dot" style="background:var(--bubblegum)"></span> Connections
+        </div>
+        <div class="nav-item" onclick="showSection('search',this)">
+          <span class="nav-dot" style="background:var(--success)"></span> Search &amp; Stats
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- CONTENT -->
+  <main class="content">
+
+    <!-- ═══ OVERVIEW ═══ -->
+    <div id="overview" class="section active">
+      <div class="section-header">
+        <h2>Overview ✦</h2>
+        <p>The ConnectMe API is a REST interface for accessing users, posts, comments, likes, and social connections.</p>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-card">
+          <span class="info-card-icon">🔗</span>
+          <h3>Base URL</h3>
+          <code>http://localhost:5000/api</code>
+          <p>Prefix all requests with this URL</p>
+        </div>
+        <div class="info-card">
+          <span class="info-card-icon">📦</span>
+          <h3>Response Format</h3>
+          <code>application/json</code>
+          <p>All responses are JSON-encoded</p>
+        </div>
+        <div class="info-card">
+          <span class="info-card-icon">⚡</span>
+          <h3>Rate Limiting</h3>
+          <code>Unlimited</code>
+          <p>No rate limiting enforced</p>
+        </div>
+        <div class="info-card">
+          <span class="info-card-icon">🍪</span>
+          <h3>Auth Method</h3>
+          <code>Session Cookie</code>
+          <p>HTTP cookie-based sessions</p>
+        </div>
+      </div>
+
+      <div class="alert alert-info">
+        <span class="alert-icon">💡</span>
+        <div>Public endpoints (listing users, posts, stats) work without a session. Protected endpoints require authentication via your session cookie.</div>
+      </div>
+
+      <div class="alert alert-warn">
+        <span class="alert-icon">⚠️</span>
+        <div>This is a <strong>development / training</strong> instance running locally. Do not expose to production without security hardening.</div>
+      </div>
+    </div>
+
+    <!-- ═══ AUTH ═══ -->
+    <div id="auth" class="section">
+      <div class="section-header">
+        <h2>Authentication 🔒</h2>
+        <p>ConnectMe uses session-based authentication via HTTP cookies.</p>
+      </div>
+
+      <div class="feature-list">
+        <div class="feature-item">
+          <h4>🍪 Session Cookie</h4>
+          <p>After a successful <code>/login</code>, a session cookie is automatically set. Include this cookie on all subsequent requests to authenticate.</p>
+        </div>
+        <div class="feature-item">
+          <h4>🌐 Public Endpoints</h4>
+          <p>Endpoints like <code>GET /api/users</code>, <code>GET /api/posts</code>, and <code>GET /api/stats</code> are publicly accessible without authentication.</p>
+        </div>
+        <div class="feature-item">
+          <h4>🔐 Protected Endpoints</h4>
+          <p>Any endpoint that creates, modifies, or deletes data requires a valid session. Requests without one return <code>401 Unauthorized</code>.</p>
+        </div>
+      </div>
+
+      <div class="section-divider">cURL Example</div>
+      <div class="code-wrap">
+        <div class="code-label">bash <button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre class="code"><span class="c"># Pass your session cookie on protected requests</span>
+curl -X POST http://localhost:5000/api/posts/1/like \
+  --cookie <span class="s">"session=YOUR_SESSION_COOKIE"</span></pre>
+      </div>
+    </div>
+
+    <!-- ═══ ERRORS ═══ -->
+    <div id="errors" class="section">
+      <div class="section-header">
+        <h2>Error Codes 🚦</h2>
+        <p>Standard HTTP status codes indicate the result of every request.</p>
+      </div>
+
+      <div class="status-grid">
+        <div class="status-item"><div class="status-badge s2xx">200</div><div class="status-info"><strong>OK</strong><p>Request completed successfully</p></div></div>
+        <div class="status-item"><div class="status-badge s2xx">201</div><div class="status-info"><strong>Created</strong><p>Resource successfully created</p></div></div>
+        <div class="status-item"><div class="status-badge s4xx">400</div><div class="status-info"><strong>Bad Request</strong><p>Invalid or malformed parameters</p></div></div>
+        <div class="status-item"><div class="status-badge s4xx">401</div><div class="status-info"><strong>Unauthorized</strong><p>Missing or invalid session</p></div></div>
+        <div class="status-item"><div class="status-badge s4xx">403</div><div class="status-info"><strong>Forbidden</strong><p>Access denied to this resource</p></div></div>
+        <div class="status-item"><div class="status-badge s4xx">404</div><div class="status-info"><strong>Not Found</strong><p>Resource does not exist</p></div></div>
+        <div class="status-item"><div class="status-badge s5xx">500</div><div class="status-info"><strong>Server Error</strong><p>Unexpected internal error</p></div></div>
+      </div>
+
+      <div class="section-divider">Error Response Shape</div>
+      <div class="code-wrap">
+        <div class="code-label">json <button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre class="code">{ <span class="n">"error"</span>: <span class="s">"Descriptive error message here"</span> }</pre>
+      </div>
+    </div>
+
+    <!-- ═══ USERS ═══ -->
+    <div id="users" class="section">
+      <div class="section-header">
+        <h2>Users 👤</h2>
+        <p>Retrieve, update, and manage user profiles and photos.</p>
+      </div>
+
+      <!-- GET /users -->
+      <div class="endpoint open">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method get">GET</span>
+          <span class="endpoint-path">/users</span>
+          <span class="chevron">▾</span>
+        </div>
+        <div class="endpoint-body">
+          <p class="endpoint-desc">Retrieve all users</p>
+          <div class="ep-section">
+            <h4>Response</h4>
+            <div class="code-wrap">
+              <div class="code-label">json <button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+              <pre class="code">[
+  {
+    <span class="n">"id"</span>: <span class="p">1</span>,
+    <span class="n">"username"</span>: <span class="s">"john_doe"</span>,
+    <span class="n">"bio"</span>: <span class="s">"Software developer"</span>,
+    <span class="n">"views"</span>: <span class="p">42</span>
+  }
+]</pre>
+            </div>
+          </div>
+          <div class="ep-section">
+            <h4>Example</h4>
+            <div class="code-wrap">
+              <div class="code-label">bash <button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+              <pre class="code">curl -X GET http://localhost:5000/api/users</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GET /users/:id -->
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method get">GET</span>
+          <span class="endpoint-path">/users/&lt;user_id&gt;</span>
+          <span class="chevron">▾</span>
+        </div>
+        <div class="endpoint-body">
+          <p class="endpoint-desc">Get a specific user by ID</p>
+          <div class="ep-section">
+            <h4>URL Parameters</h4>
+            <div class="param-list">
+              <div class="param"><span class="param-name">user_id</span><span class="param-type">integer</span><span class="param-desc">The user's ID</span></div>
+            </div>
+          </div>
+          <div class="ep-section">
+            <h4>Response</h4>
+            <div class="code-wrap">
+              <div class="code-label">json <button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+              <pre class="code">{
+  <span class="n">"id"</span>: <span class="p">1</span>,
+  <span class="n">"username"</span>: <span class="s">"john_doe"</span>,
+  <span class="n">"bio"</span>: <span class="s">"Software developer"</span>,
+  <span class="n">"views"</span>: <span class="p">42</span>,
+  <span class="n">"api_key"</span>: <span class="s">"sk_live_..."</span>
+}</pre>
+            </div>
+          </div>
+          <div class="ep-section">
+            <h4>Example</h4>
+            <div class="code-wrap">
+              <div class="code-label">bash <button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+              <pre class="code">curl -X GET http://localhost:5000/api/users/1</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- POST /users/:id/update -->
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method post">POST</span>
+          <span class="endpoint-path">/users/&lt;user_id&gt;/update</span>
+          <span class="auth-pill">🔒 Auth Required</span>
+          <span class="chevron">▾</span>
+        </div>
+        <div class="endpoint-body">
+          <p class="endpoint-desc">Update a user's profile bio</p>
+          <div class="ep-section">
+            <h4>URL Parameters</h4>
+            <div class="param-list">
+              <div class="param"><span class="param-name">user_id</span><span class="param-type">integer</span><span class="param-desc">Optional — defaults to session user</span></div>
+            </div>
+          </div>
+          <div class="ep-section">
+            <h4>Body Parameters</h4>
+            <div class="param-list">
+              <div class="param"><span class="param-name">bio</span><span class="param-type">string</span><span class="param-desc">New biography text</span></div>
+            </div>
+          </div>
+          <div class="ep-section">
+            <h4>Response</h4>
+            <div class="code-wrap">
+              <div class="code-label">json <button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+              <pre class="code">{ <span class="n">"status"</span>: <span class="s">"updated"</span> }</pre>
+            </div>
+          </div>
+          <div class="ep-section">
+            <h4>Example</h4>
+            <div class="code-wrap">
+              <div class="code-label">bash <button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+              <pre class="code">curl -X POST http://localhost:5000/api/users/1/update \
+  -d <span class="s">"bio=New bio text"</span> \
+  -H <span class="s">"Content-Type: application/x-www-form-urlencoded"</span> \
+  --cookie <span class="s">"session=YOUR_SESSION_COOKIE"</span></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- POST /users/:id/upload-photo -->
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method post">POST</span>
+          <span class="endpoint-path">/users/&lt;user_id&gt;/upload-photo</span>
+          <span class="auth-pill">🔒 Auth Required</span>
+          <span class="chevron">▾</span>
+        </div>
+        <div class="endpoint-body">
+          <p class="endpoint-desc">Upload a profile photo</p>
+          <div class="ep-section">
+            <h4>Form Parameters</h4>
+            <div class="param-list">
+              <div class="param"><span class="param-name">file</span><span class="param-type">file</span><span class="param-desc">Image file (multipart/form-data)</span></div>
+            </div>
+          </div>
+          <div class="ep-section">
+            <h4>Response</h4>
+            <div class="code-wrap">
+              <div class="code-label">json <button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+              <pre class="code">{
+  <span class="n">"success"</span>: <span class="k">true</span>,
+  <span class="n">"photo_path"</span>: <span class="s">"uploads/profile_1_1234567890.jpg"</span>
+}</pre>
+            </div>
+          </div>
+          <div class="ep-section">
+            <h4>Example</h4>
+            <div class="code-wrap">
+              <div class="code-label">bash <button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+              <pre class="code">curl -X POST http://localhost:5000/api/users/1/upload-photo \
+  -F <span class="s">"file=@profile.jpg"</span> \
+  --cookie <span class="s">"session=YOUR_SESSION_COOKIE"</span></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GET /users/:id/posts -->
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method get">GET</span>
+          <span class="endpoint-path">/users/&lt;user_id&gt;/posts</span>
+          <span class="chevron">▾</span>
+        </div>
+        <div class="endpoint-body">
+          <p class="endpoint-desc">Get all posts by a specific user</p>
+          <div class="ep-section">
+            <h4>Response</h4>
+            <div class="code-wrap">
+              <div class="code-label">json <button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+              <pre class="code">[
+  {
+    <span class="n">"id"</span>: <span class="p">1</span>,
+    <span class="n">"user_id"</span>: <span class="p">1</span>,
+    <span class="n">"content"</span>: <span class="s">"Hello world!"</span>,
+    <span class="n">"image"</span>: <span class="s">"image.jpg"</span>,
+    <span class="n">"created_at"</span>: <span class="s">"2024-01-01 12:00:00"</span>,
+    <span class="n">"likes"</span>: <span class="p">5</span>
+  }
+]</pre>
+            </div>
+          </div>
+          <div class="ep-section">
+            <h4>Example</h4>
+            <div class="code-wrap">
+              <div class="code-label">bash <button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+              <pre class="code">curl -X GET http://localhost:5000/api/users/1/posts</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DELETE /users/:id/delete -->
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method delete">DELETE</span>
+          <span class="endpoint-path">/users/&lt;user_id&gt;/delete</span>
+          <span class="auth-pill">🔒 Auth Required</span>
+          <span class="chevron">▾</span>
+        </div>
+        <div class="endpoint-body">
+          <p class="endpoint-desc">Delete a user account</p>
+          <div class="ep-section">
+            <h4>Response</h4>
+            <div class="code-wrap">
+              <div class="code-label">json <button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+              <pre class="code">{ <span class="n">"status"</span>: <span class="s">"deleted"</span> }</pre>
+            </div>
+          </div>
+          <div class="ep-section">
+            <h4>Example</h4>
+            <div class="code-wrap">
+              <div class="code-label">bash <button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+              <pre class="code">curl -X DELETE http://localhost:5000/api/users/1/delete \
+  --cookie <span class="s">"session=YOUR_SESSION_COOKIE"</span></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ POSTS ═══ -->
+    <div id="posts" class="section">
+      <div class="section-header">
+        <h2>Posts 📝</h2>
+        <p>Create, retrieve, like, and delete posts.</p>
+      </div>
+
+      <!-- GET /posts -->
+      <div class="endpoint open">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method get">GET</span>
+          <span class="endpoint-path">/posts</span>
+          <span class="chevron">▾</span>
+        </div>
+        <div class="endpoint-body">
+          <p class="endpoint-desc">Retrieve all posts</p>
+          <div class="ep-section">
+            <h4>Response</h4>
+            <div class="code-wrap">
+              <div class="code-label">json <button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+              <pre class="code">[
+  {
+    <span class="n">"id"</span>: <span class="p">1</span>,
+    <span class="n">"user_id"</span>: <span class="p">1</span>,
+    <span class="n">"content"</span>: <span class="s">"Hello world!"</span>,
+    <span class="n">"image"</span>: <span class="s">"image.jpg"</span>,
+    <span class="n">"created_at"</span>: <span class="s">"2024-01-01 12:00:00"</span>,
+    <span class="n">"likes"</span>: <span class="p">5</span>,
+    <span class="n">"author"</span>: <span class="s">"john_doe"</span>
+  }
+]</pre>
+            </div>
+          </div>
+          <div class="ep-section">
+            <h4>Example</h4>
+            <div class="code-wrap">
+              <div class="code-label">bash <button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+              <pre class="code">curl -X GET http://localhost:5000/api/posts</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GET /posts/:id -->
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method get">GET</span>
+          <span class="endpoint-path">/posts/&lt;post_id&gt;</span>
+          <span class="chevron">▾</span>
+        </div>
+        <div class="endpoint-body">
+          <p class="endpoint-desc">Get a specific post by ID</p>
+          <div class="ep-section">
+            <h4>Response</h4>
+            <div class="code-wrap">
+              <div class="code-label">json <button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+              <pre class="code">{
+  <span class="n">"id"</span>: <span class="p">1</span>,
+  <span class="n">"user_id"</span>: <span class="p">1</span>,
+  <span class="n">"content"</span>: <span class="s">"Hello world!"</span>,
+  <span class="n">"image"</span>: <span class="s">"image.jpg"</span>,
+  <span class="n">"created_at"</span>: <span class="s">"2024-01-01 12:00:00"</span>,
+  <span class="n">"likes"</span>: <span class="p">5</span>,
+  <span class="n">"author"</span>: <span class="s">"john_doe"</span>,
+  <span class="n">"author_bio"</span>: <span class="s">"Software developer"</span>
+}</pre>
+            </div>
+          </div>
+          <div class="ep-section">
+            <h4>Example</h4>
+            <div class="code-wrap">
+              <div class="code-label">bash <button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+              <pre class="code">curl -X GET http://localhost:5000/api/posts/1</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- POST /posts/:id/like -->
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method post">POST</span>
+          <span class="endpoint-path">/posts/&lt;post_id&gt;/like</span>
+          <span class="auth-pill">🔒 Auth Required</span>
+          <span class="chevron">▾</span>
+        </div>
+        <div class="endpoint-body">
+          <p class="endpoint-desc">Toggle like on a post. Calling again on a liked post unlikes it.</p>
+          <div class="ep-section">
+            <h4>Response</h4>
+            <div class="code-wrap">
+              <div class="code-label">json <button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+              <pre class="code">{ <span class="n">"liked"</span>: <span class="k">true</span>, <span class="n">"likes_count"</span>: <span class="p">6</span> }</pre>
+            </div>
+          </div>
+          <div class="ep-section">
+            <h4>Example</h4>
+            <div class="code-wrap">
+              <div class="code-label">bash <button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+              <pre class="code">curl -X POST http://localhost:5000/api/posts/1/like \
+  --cookie <span class="s">"session=YOUR_SESSION_COOKIE"</span></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DELETE /posts/:id/delete -->
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method delete">DELETE</span>
+          <span class="endpoint-path">/posts/&lt;post_id&gt;/delete</span>
+          <span class="auth-pill">🔒 Auth Required</span>
+          <span class="chevron">▾</span>
+        </div>
+        <div class="endpoint-body">
+          <p class="endpoint-desc">Delete a post</p>
+          <div class="ep-section">
+            <h4>Response</h4>
+            <div class="code-wrap">
+              <div class="code-label">json <button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+              <pre class="code">{ <span class="n">"status"</span>: <span class="s">"deleted"</span> }</pre>
+            </div>
+          </div>
+          <div class="ep-section">
+            <h4>Example</h4>
+            <div class="code-wrap">
+              <div class="code-label">bash <button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+              <pre class="code">curl -X DELETE http://localhost:5000/api/posts/1/delete \
+  --cookie <span class="s">"session=YOUR_SESSION_COOKIE"</span></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ COMMENTS ═══ -->
+    <div id="comments" class="section">
+      <div class="section-header">
+        <h2>Comments 💬</h2>
+        <p>Fetch and add comments on posts.</p>
+      </div>
+
+      <!-- GET /posts/:id/comments -->
+      <div class="endpoint open">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method get">GET</span>
+          <span class="endpoint-path">/posts/&lt;post_id&gt;/comments</span>
+          <span class="auth-pill">🔒 Auth Required</span>
+          <span class="chevron">▾</span>
+        </div>
+        <div class="endpoint-body">
+          <p class="endpoint-desc">Get all comments for a post</p>
+          <div class="ep-section">
+            <h4>Response</h4>
+            <div class="code-wrap">
+              <div class="code-label">json <button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+              <pre class="code">[
+  {
+    <span class="n">"id"</span>: <span class="p">1</span>,
+    <span class="n">"user_id"</span>: <span class="p">2</span>,
+    <span class="n">"content"</span>: <span class="s">"Great post!"</span>,
+    <span class="n">"created_at"</span>: <span class="s">"2024-01-01 12:30:00"</span>,
+    <span class="n">"username"</span>: <span class="s">"jane_doe"</span>
+  }
+]</pre>
+            </div>
+          </div>
+          <div class="ep-section">
+            <h4>Example</h4>
+            <div class="code-wrap">
+              <div class="code-label">bash <button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+              <pre class="code">curl -X GET http://localhost:5000/api/posts/1/comments \
+  --cookie <span class="s">"session=YOUR_SESSION_COOKIE"</span></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- POST /posts/:id/comments -->
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method post">POST</span>
+          <span class="endpoint-path">/posts/&lt;post_id&gt;/comments</span>
+          <span class="auth-pill">🔒 Auth Required</span>
+          <span class="chevron">▾</span>
+        </div>
+        <div class="endpoint-body">
+          <p class="endpoint-desc">Add a comment to a post</p>
+          <div class="ep-section">
+            <h4>Request Body (JSON)</h4>
+            <div class="param-list">
+              <div class="param"><span class="param-name">content</span><span class="param-type">string</span><span class="param-desc">Comment text</span></div>
+            </div>
+          </div>
+          <div class="ep-section">
+            <h4>Request Body</h4>
+            <div class="code-wrap">
+              <div class="code-label">json <button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+              <pre class="code">{ <span class="n">"content"</span>: <span class="s">"Great post!"</span> }</pre>
+            </div>
+          </div>
+          <div class="ep-section">
+            <h4>Response</h4>
+            <div class="code-wrap">
+              <div class="code-label">json <button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+              <pre class="code">[
+  {
+    <span class="n">"id"</span>: <span class="p">1</span>,
+    <span class="n">"user_id"</span>: <span class="p">2</span>,
+    <span class="n">"content"</span>: <span class="s">"Great post!"</span>,
+    <span class="n">"created_at"</span>: <span class="s">"2024-01-01 12:30:00"</span>,
+    <span class="n">"username"</span>: <span class="s">"jane_doe"</span>
+  }
+]</pre>
+            </div>
+          </div>
+          <div class="ep-section">
+            <h4>Example</h4>
+            <div class="code-wrap">
+              <div class="code-label">bash <button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+              <pre class="code">curl -X POST http://localhost:5000/api/posts/1/comments \
+  -H <span class="s">"Content-Type: application/json"</span> \
+  -d <span class="s">'{"content":"Great post!"}'</span> \
+  --cookie <span class="s">"session=YOUR_SESSION_COOKIE"</span></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ CONNECTIONS ═══ -->
+    <div id="connections" class="section">
+      <div class="section-header">
+        <h2>Connections 🔗</h2>
+        <p>Manage social connections between users.</p>
+      </div>
+
+      <!-- POST /connections/:id -->
+      <div class="endpoint open">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method post">POST</span>
+          <span class="endpoint-path">/connections/&lt;user_id&gt;</span>
+          <span class="auth-pill">🔒 Auth Required</span>
+          <span class="chevron">▾</span>
+        </div>
+        <div class="endpoint-body">
+          <p class="endpoint-desc">Connect with another user</p>
+          <div class="ep-section">
+            <h4>URL Parameters</h4>
+            <div class="param-list">
+              <div class="param"><span class="param-name">user_id</span><span class="param-type">integer</span><span class="param-desc">ID of the user to connect with</span></div>
+            </div>
+          </div>
+          <div class="ep-section">
+            <h4>Response</h4>
+            <div class="code-wrap">
+              <div class="code-label">json <button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+              <pre class="code">{ <span class="n">"status"</span>: <span class="s">"connected"</span> }</pre>
+            </div>
+          </div>
+          <div class="ep-section">
+            <h4>Example</h4>
+            <div class="code-wrap">
+              <div class="code-label">bash <button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+              <pre class="code">curl -X POST http://localhost:5000/api/connections/2 \
+  --cookie <span class="s">"session=YOUR_SESSION_COOKIE"</span></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DELETE /connections/:id -->
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method delete">DELETE</span>
+          <span class="endpoint-path">/connections/&lt;user_id&gt;</span>
+          <span class="auth-pill">🔒 Auth Required</span>
+          <span class="chevron">▾</span>
+        </div>
+        <div class="endpoint-body">
+          <p class="endpoint-desc">Disconnect from another user</p>
+          <div class="ep-section">
+            <h4>Response</h4>
+            <div class="code-wrap">
+              <div class="code-label">json <button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+              <pre class="code">{ <span class="n">"status"</span>: <span class="s">"disconnected"</span> }</pre>
+            </div>
+          </div>
+          <div class="ep-section">
+            <h4>Example</h4>
+            <div class="code-wrap">
+              <div class="code-label">bash <button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+              <pre class="code">curl -X DELETE http://localhost:5000/api/connections/2 \
+  --cookie <span class="s">"session=YOUR_SESSION_COOKIE"</span></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SEARCH & STATS ═══ -->
+    <div id="search" class="section">
+      <div class="section-header">
+        <h2>Search &amp; Stats 🔍</h2>
+        <p>Search posts and users, and retrieve application statistics.</p>
+      </div>
+
+      <!-- GET /search -->
+      <div class="endpoint open">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method get">GET</span>
+          <span class="endpoint-path">/search</span>
+          <span class="chevron">▾</span>
+        </div>
+        <div class="endpoint-body">
+          <p class="endpoint-desc">Search posts and users by keyword</p>
+          <div class="ep-section">
+            <h4>Query Parameters</h4>
+            <div class="param-list">
+              <div class="param"><span class="param-name">q</span><span class="param-type">string</span><span class="param-desc">Search keyword — matches post content and usernames</span></div>
+            </div>
+          </div>
+          <div class="ep-section">
+            <h4>Response</h4>
+            <div class="code-wrap">
+              <div class="code-label">json <button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+              <pre class="code">[
+  {
+    <span class="n">"id"</span>: <span class="p">1</span>,
+    <span class="n">"user_id"</span>: <span class="p">1</span>,
+    <span class="n">"content"</span>: <span class="s">"Hello world!"</span>,
+    <span class="n">"created_at"</span>: <span class="s">"2024-01-01 12:00:00"</span>,
+    <span class="n">"author"</span>: <span class="s">"john_doe"</span>
+  }
+]</pre>
+            </div>
+          </div>
+          <div class="ep-section">
+            <h4>Example</h4>
+            <div class="code-wrap">
+              <div class="code-label">bash <button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+              <pre class="code">curl -X GET <span class="s">"http://localhost:5000/api/search?q=hello"</span></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GET /stats -->
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggleEndpoint(this)">
+          <span class="method get">GET</span>
+          <span class="endpoint-path">/stats</span>
+          <span class="chevron">▾</span>
+        </div>
+        <div class="endpoint-body">
+          <p class="endpoint-desc">Get aggregate application statistics</p>
+          <div class="ep-section">
+            <h4>Response</h4>
+            <div class="code-wrap">
+              <div class="code-label">json <button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+              <pre class="code">{
+  <span class="n">"users"</span>: <span class="p">100</span>,
+  <span class="n">"posts"</span>: <span class="p">500</span>,
+  <span class="n">"comments"</span>: <span class="p">1200</span>,
+  <span class="n">"connections"</span>: <span class="p">250</span>,
+  <span class="n">"likes"</span>: <span class="p">3000</span>,
+  <span class="n">"db_version"</span>: <span class="s">"3.37.0"</span>
+}</pre>
+            </div>
+          </div>
+          <div class="ep-section">
+            <h4>Example</h4>
+            <div class="code-wrap">
+              <div class="code-label">bash <button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+              <pre class="code">curl -X GET http://localhost:5000/api/stats</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+function showSection(id, el) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (el) el.classList.add('active');
+}
+
+function toggleEndpoint(header) {
+  const ep = header.closest('.endpoint');
+  ep.classList.toggle('open');
+}
+
+function copyCode(btn) {
+  const pre = btn.closest('.code-wrap').querySelector('pre');
+  navigator.clipboard.writeText(pre.innerText).then(() => {
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 1800);
+  });
+}
+
+// Close all non-first endpoints on load
+document.querySelectorAll('.endpoint:not(:first-of-type)').forEach(ep => ep.classList.remove('open'));
+</script>
+</body>
+</html>
